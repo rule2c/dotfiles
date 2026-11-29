@@ -184,6 +184,11 @@ proxy-groups:
     type: select
     proxies: [🇺🇸 美国节点, 🇺🇸 vmiss回落, 🇺🇸 nosla回落, 🇯🇵 日本节点]
 
+  # Pornhub：默认美国，可切日本
+  - name: 🔞 Pornhub
+    type: select
+    proxies: [🇺🇸 美国节点, 🇯🇵 日本节点]
+
   # 广告拦截：误杀时切到 DIRECT 即可临时关掉，不用改配置
   - {name: 🛑 广告拦截, type: select, proxies: [REJECT, DIRECT]}
   - {name: 💬 即时通讯, type: select, proxies: [🚀 手动选择]}
@@ -239,6 +244,7 @@ rule-providers:
   "geosite-openai": {<<: *geosite, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs", path: "./ruleset/geosite/openai.mrs"}
   "geosite-oracle": {<<: *geosite, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/oracle.mrs", path: "./ruleset/geosite/oracle.mrs"}
   "geosite-paypal": {<<: *geosite, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs", path: "./ruleset/geosite/paypal.mrs"}
+  "geosite-pornhub": {<<: *geosite, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pornhub.mrs", path: "./ruleset/geosite/pornhub.mrs"}
   "geosite-primevideo": {<<: *geosite, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs", path: "./ruleset/geosite/primevideo.mrs"}
   "geosite-private": {<<: *geosite, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs", path: "./ruleset/geosite/private.mrs"}
   "geosite-steam": {<<: *geosite, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs", path: "./ruleset/geosite/steam.mrs"}
@@ -325,6 +331,7 @@ rules:
   - RULE-SET,geosite-hbo,🎥 流媒体
   - RULE-SET,geosite-primevideo,🎥 流媒体
   - RULE-SET,geosite-tiktok,🎶 TikTok
+  - RULE-SET,geosite-pornhub,🔞 Pornhub
 
   # 自定义直连 / 代理
   - RULE-SET,Custom_Direct,🎯 全球直连,no-resolve

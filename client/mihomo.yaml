@@ -156,6 +156,11 @@ proxy-groups:
     type: select
     proxies: [🇺🇸 美国节点, 🇺🇸 vmiss回落, 🇺🇸 nosla回落, 🇯🇵 日本节点]
 
+  # Pornhub：默认美国，可切日本
+  - name: 🔞 Pornhub
+    type: select
+    proxies: [🇺🇸 美国节点, 🇯🇵 日本节点]
+
   # 广告拦截：误杀时切到 DIRECT 即可临时关掉，不用改配置
   - {name: 🛑 广告拦截, type: select, proxies: [REJECT, DIRECT]}
   - {name: 💬 即时通讯, type: select, proxies: [🚀 手动选择]}
@@ -240,6 +245,7 @@ rules:
   - GEOSITE,hbo,🎥 流媒体
   - GEOSITE,primevideo,🎥 流媒体
   - GEOSITE,tiktok,🎶 TikTok
+  - GEOSITE,pornhub,🔞 Pornhub
 
   # 自定义直连 / 代理
   - RULE-SET,Custom_Direct,🎯 全球直连,no-resolve
