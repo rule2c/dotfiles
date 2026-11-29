@@ -1,0 +1,14 @@
+# Pornhub，对应 mihomo 的 GEOSITE,pornhub，供 Shadowrocket 使用
+# Update 2026-11-29
+# 由 GitHub Action 每天从 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pornhub.list 自动生成，请勿手改
+# 共 9 条
+
+DOMAIN-SUFFIX,gaytube.com
+DOMAIN-SUFFIX,phncdn.com
+DOMAIN-SUFFIX,phprcdn.com
+DOMAIN-SUFFIX,porngub.com
+DOMAIN-SUFFIX,pornhub-deutsch.net
+DOMAIN-SUFFIX,pornhub.com
+DOMAIN-SUFFIX,pornhub.org
+DOMAIN-SUFFIX,pornhubapparel.com
+DOMAIN-SUFFIX,pornhubpremium.com
