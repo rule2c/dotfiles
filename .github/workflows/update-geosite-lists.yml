@@ -31,6 +31,9 @@ jobs:
           python3 .github/scripts/geosite_to_classical.py google-deepmind rule/Google_DeepMind.list \
             --title 'Gemini / Google AI，对应 mihomo 的 GEOSITE,google-deepmind，供 Shadowrocket 使用' \
             --min-rules 20
+          python3 .github/scripts/geosite_to_classical.py pornhub rule/Pornhub.list \
+            --title 'Pornhub，对应 mihomo 的 GEOSITE,pornhub，供 Shadowrocket 使用' \
+            --min-rules 5
 
       - name: Commit if changed
         run: |
