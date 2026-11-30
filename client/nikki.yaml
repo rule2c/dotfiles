@@ -267,8 +267,11 @@ rules:
   # 局域网设备上的 Tailscale：网关上用不了 PROCESS-NAME，改按端口识别
   # Windows / Linux 客户端默认从 41641 发出 STUN 和 WireGuard 流量
   - AND,((NETWORK,UDP),(SRC-PORT,41641)),🎯 全球直连
-  # 不按目标端口 3478 放 STUN 直连：网页 WebRTC 也走 3478，直连会把真实出口暴露给检测脚本。
-  # Tailscale 的 STUN 探测从 41641 发出，已由上一条覆盖
+  # 境外 STUN 走代理，国内的仍按后面的 geosite-cn / geoip-cn 直连。
+  # 按服务器 IP 判境内外，不靠域名：geosite-cn 收录了 blackberry.com 等境外 STUN，
+  # 按域名会被直连，网页 WebRTC 借此拿到真实出口。
+  # Tailscale 的 STUN 探测从 41641 发出，已由上一条放直连
+  - AND,((NETWORK,UDP),(DST-PORT,3478),(NOT,((RULE-SET,geoip-cn)))),🚀 手动选择
   # 本地地址直连
   - RULE-SET,geosite-private,🎯 全球直连
   - RULE-SET,geoip-private,🎯 全球直连,no-resolve
