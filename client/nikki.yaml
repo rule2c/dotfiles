@@ -5,7 +5,7 @@
 # 与共用模板的区别：
 #   - find-process-mode: off，删掉 PROCESS-NAME 规则（网关上匹配不到局域网设备的进程；
 #     路由器自己的 tailscaled 已由 nikki 按 cgroup 绕过），
-#     改用 UDP 源端口 41641 / 目标端口 3478 让局域网 Tailscale 直连
+#     改用 UDP 源端口 41641 让局域网 Tailscale 直连
 #   - TCP Keep Alive 600/15（nikki FAQ：降低 iPhone 等设备在透明代理下的耗电）
 #   - fake-ip-filter 加 Apple 推送、home.arpa
 #   - 嗅探器写全（QUIC 只嗅探 443）
@@ -267,8 +267,8 @@ rules:
   # 局域网设备上的 Tailscale：网关上用不了 PROCESS-NAME，改按端口识别
   # Windows / Linux 客户端默认从 41641 发出 STUN 和 WireGuard 流量
   - AND,((NETWORK,UDP),(SRC-PORT,41641)),🎯 全球直连
-  # STUN 直连，NAT 探测拿到的是本地真实出口，打洞才可能成功
-  - AND,((NETWORK,UDP),(DST-PORT,3478)),🎯 全球直连
+  # 不按目标端口 3478 放 STUN 直连：网页 WebRTC 也走 3478，直连会把真实出口暴露给检测脚本。
+  # Tailscale 的 STUN 探测从 41641 发出，已由上一条覆盖
   # 本地地址直连
   - RULE-SET,geosite-private,🎯 全球直连
   - RULE-SET,geoip-private,🎯 全球直连,no-resolve
