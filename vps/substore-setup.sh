@@ -147,8 +147,8 @@ BACKEND_PATH=$BP
   Shadowrocket：          $BASE$BP/api/file/shadowrocket
 EOF
 
-# 在仓库里运行时，顺手把链接填进 client/ 下的模板（单独下载本脚本时找不到模板则跳过）
-SRC=$(cd "$(dirname "$0")/../client" 2>/dev/null && pwd || echo /nonexistent)
+# 在仓库里运行时，顺手把链接填进仓库根目录的模板（单独下载本脚本时找不到模板则跳过）
+SRC=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd || echo /nonexistent)
 OUT=/root/sub-store-ready; mkdir -p "$OUT"
 MIHOMO_SUB="$BASE$BP/download/collection/all?target=mihomo"
 SR_SUB="$BASE$BP/download/collection/all?target=URI"
