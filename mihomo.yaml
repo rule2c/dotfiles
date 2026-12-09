@@ -9,7 +9,6 @@ log-level: warning
 ipv6: true
 unified-delay: true
 tcp-concurrent: true
-find-process-mode: off   # 网关上看不到局域网设备的进程
 keep-alive-idle: 600
 keep-alive-interval: 15   # 降低 iPhone 等设备在透明代理下的耗电（nikki FAQ）
 geo-auto-update: false
