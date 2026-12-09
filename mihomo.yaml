@@ -1,18 +1,6 @@
-# ============================================================
-# mihomo 配置 —— 唯一一份：ImmortalWrt 主路由 nikki 在用，OpenClash / Clash Verge 同样可用
-# 要点：
-#   - find-process-mode: off，不用 PROCESS-NAME 规则（网关上匹配不到局域网设备的进程；
-#     路由器自己的 tailscaled 已由 nikki 按 cgroup 绕过），
-#     改用 UDP 源端口 41641 让 Tailscale 直连（桌面客户端 TUN 模式下同样适用）
-#   - TCP Keep Alive 600/15（nikki FAQ：降低 iPhone 等设备在透明代理下的耗电）
-#   - fake-ip-filter 加 Apple 推送、home.arpa
-#   - 嗅探器写全（QUIC 只嗅探 443）
-#   - 不用 GeoX 数据库：GEOSITE / GEOIP 全部换成 MetaCubeX meta-rules-dat 的 MRS 规则集
-#     （同一份数据源）。MRS 只存域名 / 后缀，geosite 里的 regexp 条目会丢，
-#     影响分流的几条已在对应位置用 DOMAIN-REGEX 补回；单标签主机名改由 fake-ip-filter 的 "*" 放行
-# 端口 / 监听 / 面板 / TUN / DNS 监听等由 nikki LuCI 混入，这里的同名项会被覆盖；
-# OpenClash 默认同样覆写 DNS、fake-ip-filter 等，要保留本文件的设置需关掉对应覆写
-# ============================================================
+# mihomo 配置：nikki（主路由）、OpenClash、Clash Verge 通用
+# 端口、监听、面板、TUN、DNS 监听由客户端混入；OpenClash 默认还覆写 DNS、fake-ip-filter，要用本文件的须关掉覆写
+# 规则集全用 MetaCubeX meta-rules-dat 的 MRS，不加载 GeoX；MRS 不含 geosite 的 regexp，影响分流的已用 DOMAIN-REGEX 补回
 
 mixed-port: 7890
 allow-lan: true
@@ -21,10 +9,9 @@ log-level: warning
 ipv6: true
 unified-delay: true
 tcp-concurrent: true
-find-process-mode: off
+find-process-mode: off   # 网关上看不到局域网设备的进程
 keep-alive-idle: 600
-keep-alive-interval: 15
-# 规则里已没有 GEOSITE / GEOIP，不再下载 GeoX 数据库
+keep-alive-interval: 15   # 降低 iPhone 等设备在透明代理下的耗电（nikki FAQ）
 geo-auto-update: false
 
 profile:
@@ -41,7 +28,7 @@ dns:
     - "+.lan"
     - "+.local"
     - "+.home.arpa"
-    - "*"                                   # 单标签主机名（原 geosite:private 里的 regexp，MRS 不含）
+    - "*"                                   # 单标签主机名（MRS 版 geosite-private 不含）
     - "rule-set:geosite-private"
     - "rule-set:geosite-connectivity-check"
     - "+.msftconnecttest.com"
@@ -104,9 +91,7 @@ proxy-providers:
 
 # ---------------- 策略组 ----------------
 # 回落组都设了 empty-fallback: REJECT：节点名没匹配上时直接断开，不会悄悄变成直连
-# 回落顺序 = 节点在 Sub-Store 里的排列顺序
-#   东京：reality → hysteria2 → cdn-ws
-#   洛杉矶：同上
+# 回落组是同一台机器的几条线路（出口 IP 相同），顺序 = Sub-Store 里的节点顺序：reality → hysteria2 → cdn-ws
 # 单个节点只出现在各自的回落组里；其他组只引用回落组，避免重复
 # 美国走哪台只在 🇺🇸 美国节点 里选，🚀 手动选择、🇬 谷歌服务 只在 美国 / 日本 之间选，关联服务始终同一出口
 proxy-groups:
@@ -118,7 +103,6 @@ proxy-groups:
     type: select
     proxies: [DIRECT]
 
-  # 洛杉矶 vmiss：3 条线路按顺序回落（同一出口 IP）
   - name: 🇺🇸 vmiss回落
     type: fallback
     use: [substore]
@@ -127,7 +111,6 @@ proxy-groups:
     url: https://www.gstatic.com/generate_204
     interval: 180
 
-  # 东京 Oracle：3 条线路按顺序回落（同一出口 IP）
   - name: 🇯🇵 Oracle回落
     type: fallback
     use: [substore]
@@ -136,7 +119,6 @@ proxy-groups:
     url: https://www.gstatic.com/generate_204
     interval: 180
 
-  # 洛杉矶 nosla：3 条线路按顺序回落（同一出口 IP）
   - name: 🇺🇸 nosla回落
     type: fallback
     use: [substore]
@@ -153,20 +135,17 @@ proxy-groups:
     type: select
     proxies: [🇯🇵 Oracle回落]
 
-  # Google 全家（含 YouTube、FCM、Gemini）单独一个开关，在这里选 美国 / 日本；
-  # Gemini 跟 Google 账号同一出口
+  # Google 全家（含 YouTube、FCM、Gemini）一个开关，Gemini 与 Google 账号同一出口
   - name: 🇬 谷歌服务
     type: select
     proxies: [🇺🇸 美国节点, 🇯🇵 日本节点]
 
-  # AI（ChatGPT、Claude 等）只引用 🇺🇸 美国节点；
-  # 在 🇺🇸 美国节点 里切 vmiss / nosla，AI 和美区锁定一起跟着切，不会被拆到两台机器
+  # 只引用 🇺🇸 美国节点：切 vmiss / nosla 时 AI 和美区锁定一起切，不会拆到两台机器
   - name: 🤖 AI服务
     type: select
     proxies: [🇺🇸 美国节点]
 
-  # 美区锁定始终走美国：Apple AI、T-Mobile、PayPal 等要求美国 IP
-  # Google Voice 不在这里：它跟着 🇬 谷歌服务 走，换号等操作时把谷歌服务临时切回美国
+  # Apple AI、T-Mobile、PayPal 等要求美国 IP。Google Voice 跟 🇬 谷歌服务 走，换号时把谷歌服务临时切回美国
   - name: 📍 美区锁定
     type: select
     proxies: [🇺🇸 美国节点]
@@ -183,12 +162,11 @@ proxy-groups:
     type: select
     proxies: [🇺🇸 美国节点, 🇺🇸 vmiss回落, 🇺🇸 nosla回落, 🇯🇵 日本节点]
 
-  # Pornhub：默认美国，可切日本
   - name: 🔞 Pornhub
     type: select
     proxies: [🇺🇸 美国节点, 🇯🇵 日本节点]
 
-  # 广告拦截：误杀时切到 DIRECT 即可临时关掉，不用改配置
+  # 误杀时切 DIRECT 临时关掉
   - {name: 🛑 广告拦截, type: select, proxies: [REJECT, DIRECT]}
   - {name: 💬 即时通讯, type: select, proxies: [🚀 手动选择]}
   - {name: 🌐 社交媒体, type: select, proxies: [🚀 手动选择]}
@@ -216,7 +194,6 @@ rule-providers:
   Steam_CDN:     {<<: *classical, url: "https://raw.githubusercontent.com/rule2c/dotfiles/refs/heads/main/rule/Steam_CDN.list",               path: ./rules/Steam_CDN.list}
   Custom_Port:   {<<: *classical, url: "https://raw.githubusercontent.com/rule2c/dotfiles/refs/heads/main/rule/Custom_Port_Direct.list",      path: ./rules/Custom_Port.list}
   HGhub:         {<<: *classical, url: "https://raw.githubusercontent.com/rule2c/dotfiles/refs/heads/main/rule/HGhub.list",                   path: ./rules/HGhub.list}
-  # MetaCubeX meta-rules-dat 的 MRS 规则集（取代 GEOSITE / GEOIP），同样通过代理下载
   "geosite-anthropic": {<<: *geosite, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.mrs", path: "./ruleset/geosite/anthropic.mrs"}
   "geosite-apple": {<<: *geosite, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs", path: "./ruleset/geosite/apple.mrs"}
   "geosite-bing": {<<: *geosite, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bing.mrs", path: "./ruleset/geosite/bing.mrs"}
@@ -258,20 +235,16 @@ rule-providers:
 
 # ---------------- 分流规则（从上往下匹配） ----------------
 rules:
-  # Tailscale 直连，避免打洞流量被代理（路由器上的 tailscaled 已由 nikki 按 cgroup 绕过，不用 PROCESS-NAME）
+  # Tailscale 直连，避免打洞流量被代理（路由器自己的 tailscaled 由 nikki 按 cgroup 绕过）
   - DOMAIN-SUFFIX,tailscale.com,🎯 全球直连
   - DOMAIN-SUFFIX,tailscale.io,🎯 全球直连
   - IP-CIDR,100.64.0.0/10,🎯 全球直连,no-resolve
   - AND,((NETWORK,UDP),(DST-PORT,41641)),🎯 全球直连
-  # 局域网设备上的 Tailscale：网关上用不了 PROCESS-NAME，改按端口识别
-  # Windows / Linux 客户端默认从 41641 发出 STUN 和 WireGuard 流量
+  # 其他设备上的 Tailscale 按端口识别：客户端默认从 41641 发出 STUN 和 WireGuard 流量
   - AND,((NETWORK,UDP),(SRC-PORT,41641)),🎯 全球直连
-  # 境外 STUN 走代理，国内的仍按后面的 geosite-cn / geoip-cn 直连。
-  # 按服务器 IP 判境内外，不靠域名：geosite-cn 收录了 blackberry.com 等境外 STUN，
-  # 按域名会被直连，网页 WebRTC 借此拿到真实出口。
-  # Tailscale 的 STUN 探测从 41641 发出，已由上一条放直连
+  # 境外 STUN 走代理，防网页 WebRTC 拿到真实出口。按服务器 IP 判境内外而不靠域名：
+  # geosite-cn 收录了 blackberry.com 等境外 STUN，按域名会被直连
   - AND,((NETWORK,UDP),(DST-PORT,3478),(NOT,((RULE-SET,geoip-cn)))),🚀 手动选择
-  # 本地地址直连
   - RULE-SET,geosite-private,🎯 全球直连
   - RULE-SET,geoip-private,🎯 全球直连,no-resolve
 
@@ -282,7 +255,7 @@ rules:
   # ↓ 补回 MRS 丢掉的 regexp（category-ads-all ← ookla-speedtest@ads）。规则里不能有逗号，{2,6} 已展开
   - DOMAIN-REGEX,^speed\.(coe|open)\.ad\.[a-z]{2}[a-z]?[a-z]?[a-z]?[a-z]?\.prod\.hosts\.ooklaserver\.net$,🛑 广告拦截
 
-  # 海外 QUIC 拒绝，让浏览器回落到 TCP（与 OpenClash 的 QUIC REJECT 一致）
+  # 海外 QUIC 拒绝，让浏览器回落到 TCP
   - AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((RULE-SET,geosite-cn)))),REJECT
 
   # 美区锁定
@@ -297,7 +270,7 @@ rules:
   - DOMAIN-SUFFIX,theriansaga.com,📍 美区锁定
 
   # Gemini 跟 Google 账号走：要放在 category-ai-!cn 前面，否则会被 AI 规则先匹配
-  # google-deepmind 含 Gemini、AI Studio、NotebookLM、Gemini API 等（google-gemini 只是它的旧别名）
+  # google-deepmind 含 Gemini、AI Studio、NotebookLM、Gemini API（google-gemini 是它的别名）
   - RULE-SET,geosite-google-deepmind,🇬 谷歌服务
 
   # AI（Cloudflare 人机验证跟 AI 走同一出口）
