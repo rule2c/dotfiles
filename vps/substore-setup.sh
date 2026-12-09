@@ -143,7 +143,7 @@ BACKEND_PATH=$BP
     $BASE$BP/download/collection/all?target=URI
 
 完整配置文件（在 Sub-Store「文件」里新建后的链接）：
-  nikki / OpenClash / Clash Verge：$BASE$BP/api/file/nikki
+  nikki / OpenClash / Clash Verge：$BASE$BP/api/file/mihomo
   Shadowrocket：                  $BASE$BP/api/file/shadowrocket
 EOF
 
@@ -152,8 +152,8 @@ SRC=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd || echo /nonexistent)
 OUT=/root/sub-store-ready; mkdir -p "$OUT"
 MIHOMO_SUB="$BASE$BP/download/collection/all?target=mihomo"
 SR_SUB="$BASE$BP/download/collection/all?target=URI"
-if [[ -f "$SRC/nikki.yaml" ]]; then
-  sed "s#https://sub.example.com:8443/BACKEND_PATH/download/collection/all?target=mihomo#$MIHOMO_SUB#" "$SRC/nikki.yaml" > "$OUT/nikki.yaml"
+if [[ -f "$SRC/mihomo.yaml" ]]; then
+  sed "s#https://sub.example.com:8443/BACKEND_PATH/download/collection/all?target=mihomo#$MIHOMO_SUB#" "$SRC/mihomo.yaml" > "$OUT/mihomo.yaml"
 fi
 if [[ -f "$SRC/shadowrocket.conf" ]]; then
   sed "s#SUBSTORE_URL#$SR_SUB#g" "$SRC/shadowrocket.conf" > "$OUT/shadowrocket.conf"
