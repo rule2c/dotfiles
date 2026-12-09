@@ -17,7 +17,9 @@
 
 ## 客户端配置
 
-`mihomo.yaml` 的订阅链接是占位符，换成自己的 Sub-Store 地址，或用 `vps/substore-setup.sh` 部署后自动生成。Sub-Store 上存为 `mihomo` 文件。
+`mihomo.yaml` 的订阅链接是占位符，换成自己的 Sub-Store 地址，或用 `vps/substore-setup.sh` 部署后自动生成。
+
+本人的 Sub-Store 上 `mihomo` 文件是远程来源，直接拉本仓库的 raw 地址（不缓存），由文件脚本把占位符换成真实订阅地址，所以推送后约 5 分钟各客户端更新订阅即可拿到新版。脚本找不到占位符时整份拒绝输出，客户端保留旧配置；因此占位符那一行不要改动。
 
 nikki 的端口、面板、DNS 监听、`+.ts.net` 的 nameserver-policy、TCP Keep Alive 等由路由器 LuCI（`/etc/config/nikki`）混入，不在这个文件里。LuCI 的 Fake-IP 过滤覆盖已关闭，过滤列表以 `mihomo.yaml` 为准。
 
