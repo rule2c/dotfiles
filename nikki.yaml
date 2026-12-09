@@ -1,18 +1,17 @@
 # ============================================================
-# mihomo 配置 —— ImmortalWrt 主路由 nikki 专用
-# 由 mihomo 文件（OpenClash / Clash Verge 共用模板）派生；
-# 策略组 / 分流规则改动时请同步两边
-# 与共用模板的区别：
-#   - find-process-mode: off，删掉 PROCESS-NAME 规则（网关上匹配不到局域网设备的进程；
+# mihomo 配置 —— 唯一一份：ImmortalWrt 主路由 nikki 在用，OpenClash / Clash Verge 同样可用
+# 要点：
+#   - find-process-mode: off，不用 PROCESS-NAME 规则（网关上匹配不到局域网设备的进程；
 #     路由器自己的 tailscaled 已由 nikki 按 cgroup 绕过），
-#     改用 UDP 源端口 41641 让局域网 Tailscale 直连
+#     改用 UDP 源端口 41641 让 Tailscale 直连（桌面客户端 TUN 模式下同样适用）
 #   - TCP Keep Alive 600/15（nikki FAQ：降低 iPhone 等设备在透明代理下的耗电）
 #   - fake-ip-filter 加 Apple 推送、home.arpa
 #   - 嗅探器写全（QUIC 只嗅探 443）
 #   - 不用 GeoX 数据库：GEOSITE / GEOIP 全部换成 MetaCubeX meta-rules-dat 的 MRS 规则集
 #     （同一份数据源）。MRS 只存域名 / 后缀，geosite 里的 regexp 条目会丢，
 #     影响分流的几条已在对应位置用 DOMAIN-REGEX 补回；单标签主机名改由 fake-ip-filter 的 "*" 放行
-# 端口 / 监听 / 面板 / TUN / DNS 监听等由 nikki LuCI 混入，这里的同名项会被覆盖
+# 端口 / 监听 / 面板 / TUN / DNS 监听等由 nikki LuCI 混入，这里的同名项会被覆盖；
+# OpenClash 默认同样覆写 DNS、fake-ip-filter 等，要保留本文件的设置需关掉对应覆写
 # ============================================================
 
 mixed-port: 7890

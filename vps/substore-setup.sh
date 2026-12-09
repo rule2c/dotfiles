@@ -137,14 +137,14 @@ BACKEND_PATH=$BP
 管理界面：$BASE/?api=$BASE$BP
 
 在 Sub-Store 里建一个名为 all 的组合订阅后，订阅链接为：
-  mihomo（OpenClash / Clash Verge 的 proxy-providers）：
+  mihomo（nikki / OpenClash / Clash Verge 的 proxy-providers）：
     $BASE$BP/download/collection/all?target=mihomo
   Shadowrocket（首页订阅；用 URI 格式，target=shadowrocket 的 Clash 格式会被识别成 Chrome120 指纹）：
     $BASE$BP/download/collection/all?target=URI
 
 完整配置文件（在 Sub-Store「文件」里新建后的链接）：
-  OpenClash / Clash Verge：$BASE$BP/api/file/mihomo
-  Shadowrocket：          $BASE$BP/api/file/shadowrocket
+  nikki / OpenClash / Clash Verge：$BASE$BP/api/file/nikki
+  Shadowrocket：                  $BASE$BP/api/file/shadowrocket
 EOF
 
 # 在仓库里运行时，顺手把链接填进仓库根目录的模板（单独下载本脚本时找不到模板则跳过）
@@ -152,8 +152,8 @@ SRC=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd || echo /nonexistent)
 OUT=/root/sub-store-ready; mkdir -p "$OUT"
 MIHOMO_SUB="$BASE$BP/download/collection/all?target=mihomo"
 SR_SUB="$BASE$BP/download/collection/all?target=URI"
-if [[ -f "$SRC/mihomo.yaml" ]]; then
-  sed "s#https://sub.example.com:8443/BACKEND_PATH/download/collection/all?target=mihomo#$MIHOMO_SUB#" "$SRC/mihomo.yaml" > "$OUT/mihomo.yaml"
+if [[ -f "$SRC/nikki.yaml" ]]; then
+  sed "s#https://sub.example.com:8443/BACKEND_PATH/download/collection/all?target=mihomo#$MIHOMO_SUB#" "$SRC/nikki.yaml" > "$OUT/nikki.yaml"
 fi
 if [[ -f "$SRC/shadowrocket.conf" ]]; then
   sed "s#SUBSTORE_URL#$SR_SUB#g" "$SRC/shadowrocket.conf" > "$OUT/shadowrocket.conf"
