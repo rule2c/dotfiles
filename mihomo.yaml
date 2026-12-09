@@ -78,7 +78,8 @@ sniffer:
 proxy-providers:
   substore:
     type: http
-    # ↓↓↓ 换成你的 Sub-Store 组合订阅链接（target=mihomo）
+    # 占位符，由 Sub-Store 文件脚本换成真实订阅地址，这一行不要改（找不到它 Sub-Store 就拒绝输出）；
+    # 不经 Sub-Store 直接用本文件时，手动换成自己的组合订阅链接（target=mihomo）
     url: "https://sub.example.com:8443/BACKEND_PATH/download/collection/all?target=mihomo"
     path: ./providers/substore.yaml
     interval: 3600
