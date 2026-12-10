@@ -142,23 +142,23 @@ BACKEND_PATH=$BP
   Shadowrocket（首页订阅；用 URI 格式，target=shadowrocket 的 Clash 格式会被识别成 Chrome120 指纹）：
     $BASE$BP/download/collection/all?target=URI
 
-完整配置文件（在 Sub-Store「文件」里新建后的链接）：
-  nikki / OpenClash / Clash Verge：$BASE$BP/api/file/mihomo
-  Shadowrocket：                  $BASE$BP/api/file/shadowrocket
+完整配置文件：在 Sub-Store「文件」里各建一个，来源选远程、不缓存，地址填本仓库的 raw 地址，
+再加一个「脚本操作」。脚本找不到锚点时抛错，Sub-Store 整份拒绝输出，客户端保留旧配置。
+  mihomo（nikki / OpenClash / Clash Verge）：$BASE$BP/api/file/mihomo
+    远程地址：https://raw.githubusercontent.com/rule2c/dotfiles/refs/heads/main/mihomo.yaml
+    脚本（把订阅占位符换成真实订阅地址）：
+      const PH = "https://sub.example.com:8443/BACKEND_PATH/download/collection/all?target=mihomo";
+      if (!\$content.includes(PH)) throw new Error('mihomo.yaml 里找不到订阅占位符，拒绝输出');
+      \$content = \$content.split(PH).join("$BASE$BP/download/collection/all?target=mihomo");
+  Shadowrocket：$BASE$BP/api/file/shadowrocket
+    远程地址：https://raw.githubusercontent.com/rule2c/dotfiles/refs/heads/main/shadowrocket.conf
+    脚本（把 MITM 的 CA 证书插到 [MITM] 后面；证书先在 Shadowrocket 里生成，从导出的配置里抄 ca-p12 / ca-passphrase）：
+      const A = '\\n[MITM]\\n';
+      if (!\$content.includes(A)) throw new Error('shadowrocket.conf 里找不到 [MITM] 段，拒绝输出');
+      \$content = \$content.replace(A, A + 'ca-passphrase = <口令>\\nca-p12 = <证书>\\n');
+    不用 MITM 时不加脚本。
 EOF
 
-# 在仓库里运行时，顺手把链接填进仓库根目录的模板（单独下载本脚本时找不到模板则跳过）
-SRC=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd || echo /nonexistent)
-OUT=/root/sub-store-ready; mkdir -p "$OUT"
-MIHOMO_SUB="$BASE$BP/download/collection/all?target=mihomo"
-SR_SUB="$BASE$BP/download/collection/all?target=URI"
-if [[ -f "$SRC/mihomo.yaml" ]]; then
-  sed "s#https://sub.example.com:8443/BACKEND_PATH/download/collection/all?target=mihomo#$MIHOMO_SUB#" "$SRC/mihomo.yaml" > "$OUT/mihomo.yaml"
-fi
-if [[ -f "$SRC/shadowrocket.conf" ]]; then
-  sed "s#SUBSTORE_URL#$SR_SUB#g" "$SRC/shadowrocket.conf" > "$OUT/shadowrocket.conf"
-fi
 echo; cat "$INFO"; echo
-if [[ -n "$(ls -A "$OUT" 2>/dev/null)" ]]; then grn "已生成填好链接的配置：$OUT/（把内容粘贴到 Sub-Store 的「文件」里）"; fi
 ylw "以上信息已保存在 $INFO。后端路径就是访问密码，不要公开。"
 ylw "确认没问题后，可以停掉旧的 subconverter 容器：docker stop <容器名>"

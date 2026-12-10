@@ -67,4 +67,4 @@ sudo bash vps/node-setup.sh uninstall --all -y
 sudo CF_Token=<Cloudflare API Token> bash vps/substore-setup.sh sub.example.com 8443
 ```
 
-在仓库里运行时，会把订阅链接填进仓库根目录的 `mihomo.yaml`、`shadowrocket.conf` 模板，输出到 `/root/sub-store-ready/`。
+部署完会打印订阅链接，以及在 Sub-Store「文件」里配置 `mihomo`、`shadowrocket` 两个远程文件的地址和脚本，同时保存到 `/root/sub-store-info.txt`。
