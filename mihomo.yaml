@@ -243,8 +243,10 @@ rules:
   # 其他设备上的 Tailscale 按端口识别：客户端默认从 41641 发出 STUN 和 WireGuard 流量
   - AND,((NETWORK,UDP),(SRC-PORT,41641)),🎯 全球直连
   # 境外 STUN 走代理，防网页 WebRTC 拿到真实出口。按服务器 IP 判境内外而不靠域名：
-  # geosite-cn 收录了 blackberry.com 等境外 STUN，按域名会被直连
-  - AND,((NETWORK,UDP),(DST-PORT,3478),(NOT,((RULE-SET,geoip-cn)))),🚀 手动选择
+  # geosite-cn 收录了 blackberry.com 等境外 STUN，按域名会被直连。
+  # 19302-19309 是 Google STUN：stun.* 在 fake-ip-filter 里拿真实 IP、嗅探也认不出，
+  # 漏接会落到 geoip-google，出口与网页不一致
+  - AND,((NETWORK,UDP),(DST-PORT,3478/19302-19309),(NOT,((RULE-SET,geoip-cn)))),🚀 手动选择
   - RULE-SET,geosite-private,🎯 全球直连
   - RULE-SET,geoip-private,🎯 全球直连,no-resolve
 
