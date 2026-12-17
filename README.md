@@ -41,7 +41,13 @@ nikki 的端口、面板、DNS 监听、`+.ts.net` 的 nameserver-policy、TCP K
 
 Clash Verge（TUN 模式）没开、崩溃或重启时，AI 域名在本机解析失败，拿不到真实 IP，也就不会直连出去。
 
-管理员 PowerShell 运行：
+部署：把脚本放到任意目录（下例为 `D:\tools\`），在管理员 PowerShell 里执行。`-ExecutionPolicy Bypass` 只对这一次调用生效，不改系统的执行策略：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File D:\tools\ai-failclosed.ps1 -Install
+```
+
+安装后脚本副本在 `C:\ProgramData\ai-failclosed\ai-failclosed.ps1`，计划任务跑的是这份。各参数（同样在管理员 PowerShell 里，用上面的写法调用）：
 
 ```powershell
 .\ai-failclosed.ps1 -Install     # 装到 C:\ProgramData\ai-failclosed\，建规则、关 Chrome/Edge DoH、建每周一更新的计划任务
