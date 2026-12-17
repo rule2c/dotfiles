@@ -1,3 +1,5 @@
-# Store .bat/.cmd with CRLF as-is so raw downloads from GitHub also have CRLF
+# Store .bat/.cmd/.ps1 with CRLF as-is so raw downloads from GitHub also have CRLF
+# (.ps1 also keeps its UTF-8 BOM: Windows PowerShell 5.1 reads BOM-less files as ANSI and garbles Chinese)
 *.bat -text
 *.cmd -text
+*.ps1 -text

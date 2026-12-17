@@ -8,6 +8,7 @@
 | `mihomo.yaml` | mihomo 配置，唯一一份：ImmortalWrt 主路由 nikki 在用，OpenClash / Clash Verge 同样可用（要点见文件开头注释） |
 | `shadowrocket.conf` | Shadowrocket 配置 |
 | `windows-optimize.bat` | Windows 优化脚本，说明见下文 |
+| `ai-failclosed.ps1` | Clash Verge 不在线时让 AI 域名解析失败、不直连，说明见下文 |
 | `vps/` | 节点与 Sub-Store 部署脚本，说明见 [vps/README.md](vps/README.md) |
 | `.github/` | 规则自动更新：`workflows/` 每天调用 `scripts/` 下的转换脚本，把 geosite 分类转成 Shadowrocket 可用的列表 |
 
@@ -35,6 +36,29 @@ nikki 的端口、面板、DNS 监听、`+.ts.net` 的 nameserver-policy、TCP K
 | Shadowrocket | blackmatrix7 `AdvertisingLite` | `🛑 广告拦截` 切 DIRECT |
 
 误杀时在拦截规则前加放行。同域下发的广告（YouTube、B 站信息流等）需 MITM，未处理。
+
+## ai-failclosed.ps1：AI 域名离线兜底
+
+Clash Verge（TUN 模式）没开、崩溃或重启时，AI 域名在本机解析失败，拿不到真实 IP，也就不会直连出去。
+
+管理员 PowerShell 运行：
+
+```powershell
+.\ai-failclosed.ps1 -Install     # 装到 C:\ProgramData\ai-failclosed\，建规则、关 Chrome/Edge DoH、建每周一更新的计划任务
+.\ai-failclosed.ps1              # 查看状态（规则数、防火墙、TUN 源地址、解析结果、计划任务、日志）
+.\ai-failclosed.ps1 -Update      # 手动更新清单
+.\ai-failclosed.ps1 -Uninstall   # 全部撤销
+```
+
+原理：
+
+- NRPT 把 AI 域名（`category-ai-!cn`、`openai`、`anthropic`、`google-deepmind`，与 `mihomo.yaml` 的 AI 规则集同源）的解析指给 TUN 的 DNS 地址 `198.18.0.2`。Verge 在线时查询从 TUN 地址 `198.18.0.1` 发出，被 dns-hijack 接管返回 fake-ip；不在线时 TUN 消失，查询只能走物理网卡。
+- 防火墙出站规则拦下「本地地址不是 `198.18.0.1`」发往 `198.18.0.2:53` 的查询，所以离线时解析失败，所在网络劫持 53 端口也没用；按地址而非网卡拦，新插的网卡、手机热点同样受拦。
+- 不用 `127.0.0.1`：严格路由下 sing-tun 用 WFP 拦掉所有非 TUN 的 53 端口连接（含回环），无法可靠放行。
+
+前提：Verge 开 TUN，TUN 地址为默认的 `198.18.0.1/30`；改过的话同步改脚本开头的 `$TunAddress`、`$NameServer`。存在组策略下发的 NRPT 时本地规则整体失效，脚本会拒绝安装。
+
+拦不住：浏览器或 App 自带的 DoH / HTTPDNS、写死 IP 的客户端。Chrome/Edge 的安全 DNS 由 `-Install` 用策略关掉；Firefox 要自己关。Windows 防火墙某个配置文件关着时，该网络上兜底无效（`-Status` 会提示）。
 
 ## windows-optimize.bat：Windows 优化
 
