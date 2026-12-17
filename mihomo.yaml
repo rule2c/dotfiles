@@ -127,10 +127,10 @@ proxy-groups:
     url: https://www.gstatic.com/generate_204
     interval: 180
 
-  - name: 🇸🇬 uvynix回落
+  - name: 🇸🇬 altare回落
     type: fallback
     use: [substore]
-    filter: "(?i)uvynix-"
+    filter: "(?i)altare-"
     empty-fallback: REJECT
     url: https://www.gstatic.com/generate_204
     interval: 180
@@ -145,7 +145,7 @@ proxy-groups:
 
   - name: 🇸🇬 新加坡节点
     type: select
-    proxies: [🇸🇬 uvynix回落]
+    proxies: [🇸🇬 altare回落]
 
   # Google 全家（含 YouTube、FCM、Gemini）一个开关，Gemini 与 Google 账号同一出口
   - name: 🇬 谷歌服务
