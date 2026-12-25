@@ -145,13 +145,13 @@ BACKEND_PATH=$BP
 完整配置文件：在 Sub-Store「文件」里各建一个，来源选远程、不缓存，地址填本仓库的 raw 地址，
 再加一个「脚本操作」。脚本找不到锚点时抛错，Sub-Store 整份拒绝输出，客户端保留旧配置。
   mihomo（nikki / OpenClash / Clash Verge）：$BASE$BP/api/file/mihomo
-    远程地址：https://raw.githubusercontent.com/rule2c/dotfiles/refs/heads/main/mihomo.yaml
+    远程地址：https://raw.githubusercontent.com/rule2c/detour/refs/heads/main/mihomo.yaml
     脚本（把订阅占位符换成真实订阅地址）：
       const PH = "https://sub.example.com:8443/BACKEND_PATH/download/collection/all?target=mihomo";
       if (!\$content.includes(PH)) throw new Error('mihomo.yaml 里找不到订阅占位符，拒绝输出');
       \$content = \$content.split(PH).join("$BASE$BP/download/collection/all?target=mihomo");
   Shadowrocket：$BASE$BP/api/file/shadowrocket
-    远程地址：https://raw.githubusercontent.com/rule2c/dotfiles/refs/heads/main/shadowrocket.conf
+    远程地址：https://raw.githubusercontent.com/rule2c/detour/refs/heads/main/shadowrocket.conf
     脚本（把 MITM 的 CA 证书插到 [MITM] 后面；证书先在 Shadowrocket 里生成，从导出的配置里抄 ca-p12 / ca-passphrase）：
       const A = '\\n[MITM]\\n';
       if (!\$content.includes(A)) throw new Error('shadowrocket.conf 里找不到 [MITM] 段，拒绝输出');
