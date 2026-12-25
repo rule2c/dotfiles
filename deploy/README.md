@@ -1,8 +1,8 @@
-# vps
+# deploy
 
 服务器端部署脚本。
 
-## node-setup.sh：节点一键部署
+## node.sh：节点一键部署
 
 一台 VPS 只提供三条线路，出站统一只走 IPv4：
 
@@ -26,11 +26,11 @@
 **常用命令**
 
 ```bash
-sudo bash vps/node-setup.sh
+sudo bash deploy/node.sh
 ```
 
 ```bash
-sudo bash vps/node-setup.sh -d a.example.com -c cdn.example.com -e me@example.com
+sudo bash deploy/node.sh -d a.example.com -c cdn.example.com -e me@example.com
 ```
 
 ```bash
@@ -38,7 +38,7 @@ sudo node-setup redeploy
 ```
 
 ```bash
-sudo bash vps/node-setup.sh info
+sudo bash deploy/node.sh info
 ```
 
 依次为：交互式部署；参数部署（Token 可用环境变量 `CF_Token`，完整参数见 `--help`）；沿用全部配置和凭据重新部署（`sudo node-setup update` 后用它生效，`--reset` 重新生成凭据）；查看节点信息。
@@ -50,21 +50,21 @@ sudo bash vps/node-setup.sh info
 **卸载**
 
 ```bash
-sudo bash vps/node-setup.sh uninstall
+sudo bash deploy/node.sh uninstall
 ```
 
 ```bash
-sudo bash vps/node-setup.sh uninstall --all -y
+sudo bash deploy/node.sh uninstall --all -y
 ```
 
 前者按编号选择，后者全部卸载不确认。能识别 Xray、sing-box、Hysteria、x-ui/3x-ui 等常见代理程序、面板、Docker 容器和端口跳跃规则。nginx、acme.sh、Caddy、cloudflared 不在"全部"范围内，需单独选；SSH 和防火墙规则不动。
 
-## substore-setup.sh：Sub-Store 部署
+## substore.sh：Sub-Store 部署
 
 在 VPS 上用 Docker 部署 Sub-Store，经 Cloudflare CDN 以 HTTPS 对外提供。准备步骤见脚本开头注释。
 
 ```bash
-sudo CF_Token=<Cloudflare API Token> bash vps/substore-setup.sh sub.example.com 8443
+sudo CF_Token=<Cloudflare API Token> bash deploy/substore.sh sub.example.com 8443
 ```
 
 部署完会打印订阅链接，以及在 Sub-Store「文件」里配置 `mihomo`、`shadowrocket` 两个远程文件的地址和脚本，同时保存到 `/root/sub-store-info.txt`。

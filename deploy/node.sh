@@ -8,17 +8,17 @@
 #    3) cdn-ws：VLESS + WS + TLS 经 Cloudflare CDN（可选）  IP 被封时的兜底
 #
 #  用法：
-#    sudo bash node-setup.sh                                   # 菜单 + 部署向导（按编号选择）
-#    CF_Token=xxxx sudo -E bash node-setup.sh -d a.example.com -c cdn.example.com
-#    sudo bash node-setup.sh -d a.example.com -p 443 -u 443 --hop 20000-40000 -e me@example.com
-#    sudo bash node-setup.sh --no-domain                       # 没有自己的域名：Reality 借用同网段邻居的网站，Hysteria2 自签证书
-#    sudo bash node-setup.sh --target www.example.com          # 同上，但手动指定借用的网站（不扫描）
+#    sudo bash node.sh                                   # 菜单 + 部署向导（按编号选择）
+#    CF_Token=xxxx sudo -E bash node.sh -d a.example.com -c cdn.example.com
+#    sudo bash node.sh -d a.example.com -p 443 -u 443 --hop 20000-40000 -e me@example.com
+#    sudo bash node.sh --no-domain                       # 没有自己的域名：Reality 借用同网段邻居的网站，Hysteria2 自签证书
+#    sudo bash node.sh --target www.example.com          # 同上，但手动指定借用的网站（不扫描）
 #    node-setup redeploy                                       # 重新部署：沿用上次的全部设置和凭据，什么都不用输
-#    sudo bash node-setup.sh info                              # 重新显示节点信息
+#    sudo bash node.sh info                              # 重新显示节点信息
 #    node-setup / node-setup update                            # 部署后已装成命令；update 从 GitHub 更新脚本
 #                   仓库是私有的话，把只读 Token（Contents: Read）写进 /root/.gh-token，或用环境变量 GH_TOKEN
-#    sudo bash node-setup.sh uninstall                         # 卸载：列出本机所有代理（含其他脚本装的），选择卸载
-#    sudo bash node-setup.sh uninstall --all -y                # 卸载全部代理组件，不询问
+#    sudo bash node.sh uninstall                         # 卸载：列出本机所有代理（含其他脚本装的），选择卸载
+#    sudo bash node.sh uninstall --all -y                # 卸载全部代理组件，不询问
 #
 #  参数：
 #    -d, --domain   主域名（有域名时必填）。Cloudflare 灰色云朵，A 记录指向本机。Reality 和 Hysteria2 共用
@@ -75,7 +75,7 @@ CDN_DIR=$SSL/cdn
 NGX_SITE=/etc/nginx/sites-available/proxy-node
 XRAY_CFG=/usr/local/etc/xray/config.json
 SELF_BIN=/usr/local/bin/node-setup
-SELF_URL=${NODE_SETUP_URL:-https://raw.githubusercontent.com/rule2c/detour/main/vps/node-setup.sh}
+SELF_URL=${NODE_SETUP_URL:-https://raw.githubusercontent.com/rule2c/detour/main/deploy/node.sh}
 GH_TOKEN_FILE=/root/.gh-token
 TARGET_PORT=18443          # 本机 nginx，只监听 127.0.0.1，是 Reality 的 target
 HTTPS_PORT=18444           # 有 CDN 时：18443 换成 stream 分流层，HTTPS 站点挪到这里
@@ -91,7 +91,7 @@ grn(){ printf '\033[32m%s\033[0m\n' "$*"; }
 ylw(){ printf '\033[33m%s\033[0m\n' "$*"; }
 die(){ red "$*"; exit 1; }
 
-usage(){ awk 'NR>2 && /^# =====/{exit} NR>2{sub(/^# ?/,""); print}' "$0" 2>/dev/null || echo "用法：sudo bash node-setup.sh -d 主域名 [-c CDN域名] [-p 端口] [-u hy2端口] [--hop 范围]"; }
+usage(){ awk 'NR>2 && /^# =====/{exit} NR>2{sub(/^# ?/,""); print}' "$0" 2>/dev/null || echo "用法：sudo bash node.sh -d 主域名 [-c CDN域名] [-p 端口] [-u hy2端口] [--hop 范围]"; }
 
 # ---------------------------------------------------------------- 参数 ----
 CMD=install DOMAIN="" CDN="" RPORT="" HPORT="" HOP="" EMAIL="" NODE="" REGION="" PROTO="" OBFS="" NO_HY2=0 RESET=0 ALL=0 YES=0
@@ -347,7 +347,7 @@ fetch_self(){
     fi
     return 1
   fi
-  grep -q '^XRAY_DEFAULT_VERSION=' "$out" && bash -n "$out" || { red "下载到的内容不是有效的 node-setup.sh"; return 1; }
+  grep -q '^XRAY_DEFAULT_VERSION=' "$out" && bash -n "$out" || { red "下载到的内容不是有效的 node.sh"; return 1; }
 }
 
 # 把脚本装成 node-setup 命令。直接运行的文件就复制它；bash <(curl ...) 这种读不回来，就重新下载
@@ -474,7 +474,7 @@ load_deploy(){
 # 不带任何参数运行时的主菜单
 main_menu(){
   echo
-  grn "== node-setup.sh =="
+  grn "== node.sh =="
   local c
   if has_saved; then
     choose c "要做什么？" 1 "重新部署（沿用上次的设置和凭据，不用再输入）" "改设置后部署（重新走向导）" \
@@ -1100,7 +1100,7 @@ write_nginx(){
   has_v6 && v6="listen [::]:80;"
   rm -f "$NGX_STREAM"          # 需要时在最后重新生成
   cat > "$NGX_SITE" <<EOF
-# 由 node-setup.sh 生成，重跑会覆盖
+# 由 node.sh 生成，重跑会覆盖
 server {
     listen 80;
     $v6
@@ -1220,7 +1220,7 @@ EOF
   # stream 分流层（见 probe_stream 的说明）。SNI 不分大小写，也允许末尾带点
   local cdn_re=${CDN//./\\.}
   cat > "$NGX_STREAM" <<EOF
-# 由 node-setup.sh 生成，重跑会覆盖
+# 由 node.sh 生成，重跑会覆盖
 stream {
     geo \$proxy_protocol_addr \$pn_cf {
         default 0;
@@ -1517,7 +1517,7 @@ setup_firewall(){
   # 写成开机自动执行的脚本，不依赖 iptables-persistent（它会和 ufw 冲突）
   {
     echo '#!/bin/sh'
-    echo '# 由 node-setup.sh 生成：放行端口 + Hysteria2 端口跳跃，开机自动执行'
+    echo '# 由 node.sh 生成：放行端口 + Hysteria2 端口跳跃，开机自动执行'
     printf 'TCP_PORTS="%s"\nUDP_PORTS="%s"\nHOP="%s"\nHOP_TO="%s"\n' "$tcp" "$udp" "$hop" "$HPORT"
     cat <<'EOF'
 for ipt in iptables ip6tables; do

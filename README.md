@@ -9,18 +9,18 @@
 | `shadowrocket.conf` | Shadowrocket 配置 |
 | `windows-optimize.bat` | Windows 优化脚本，说明见下文 |
 | `ai-failclosed.ps1` | Clash Verge 不在线时让 AI 域名解析失败、不直连，说明见下文 |
-| `vps/` | 节点与 Sub-Store 部署脚本，说明见 [vps/README.md](vps/README.md) |
+| `deploy/` | 节点与 Sub-Store 部署脚本，说明见 [deploy/README.md](deploy/README.md) |
 | `.github/` | 规则自动更新：`workflows/` 每天调用 `scripts/` 下的转换脚本，把 geosite 分类转成 Shadowrocket 可用的列表 |
 
 规则地址：`https://raw.githubusercontent.com/rule2c/detour/refs/heads/main/rule/<名称>.list`。
 
-`rule/` 和 `vps/node-setup.sh` 的路径被客户端和已部署节点按 URL 引用，不要改名或移动。
+`rule/` 和 `deploy/node.sh` 的路径被客户端和已部署节点按 URL 引用，不要改名或移动。
 
 ## 客户端配置
 
-`mihomo.yaml` 的订阅链接是占位符，换成自己的 Sub-Store 地址，或用 `vps/substore-setup.sh` 部署后自动生成。
+`mihomo.yaml` 的订阅链接是占位符，换成自己的 Sub-Store 地址，或用 `deploy/substore.sh` 部署后自动生成。
 
-本人的 Sub-Store 上 `mihomo`、`shadowrocket` 两个文件都是远程来源，直接拉本仓库的 raw 地址（不缓存），再由文件脚本补上不进仓库的内容：`mihomo` 把占位符换成真实订阅地址，`shadowrocket` 把 MITM 的 CA 证书插到 `[MITM]` 这一行后面。所以推送后约 5 分钟各客户端更新即可拿到新版。脚本找不到锚点时整份拒绝输出，客户端保留旧配置；因此 `mihomo.yaml` 的占位符、`shadowrocket.conf` 的 `[MITM]` 这两行不要改动。脚本写法见 `vps/substore-setup.sh` 的输出。
+本人的 Sub-Store 上 `mihomo`、`shadowrocket` 两个文件都是远程来源，直接拉本仓库的 raw 地址（不缓存），再由文件脚本补上不进仓库的内容：`mihomo` 把占位符换成真实订阅地址，`shadowrocket` 把 MITM 的 CA 证书插到 `[MITM]` 这一行后面。所以推送后约 5 分钟各客户端更新即可拿到新版。脚本找不到锚点时整份拒绝输出，客户端保留旧配置；因此 `mihomo.yaml` 的占位符、`shadowrocket.conf` 的 `[MITM]` 这两行不要改动。脚本写法见 `deploy/substore.sh` 的输出。
 
 nikki 的端口、面板、DNS 监听、`+.ts.net` 的 nameserver-policy、TCP Keep Alive 等由路由器 LuCI（`/etc/config/nikki`）混入，不在这个文件里。LuCI 的 Fake-IP 过滤覆盖已关闭，过滤列表以 `mihomo.yaml` 为准。
 

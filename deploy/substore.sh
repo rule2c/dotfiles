@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # 在 Oracle 东京 AMD 上部署 Sub-Store，经 Cloudflare CDN 用 HTTPS 对外提供
 #
-# 用法：sudo CF_Token=<Cloudflare API Token> bash vps/substore-setup.sh <域名> [端口]
-#   例：sudo CF_Token=xxxx bash vps/substore-setup.sh sub.example.com 8443
+# 用法：sudo CF_Token=<Cloudflare API Token> bash deploy/substore.sh <域名> [端口]
+#   例：sudo CF_Token=xxxx bash deploy/substore.sh sub.example.com 8443
 #
 # 运行前：
 #   1. Cloudflare 添加 A 记录 sub.example.com → 东京 AMD 的 IP，【橙色云朵】
